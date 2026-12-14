@@ -174,18 +174,6 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             setPadding(dp(10), dp(8), dp(10), dp(12))
         }
 
-        // Primary prominent Feed button
-        val feedBtn = makeChipButton(
-            label = "🐟 喂鱼",
-            fillColor = "#1C4D46",
-            strokeColor = "#42C4A8",
-            textColor = "#E6FFF9"
-        ) {
-            triggerFeed(fromShake = false)
-        }
-        barRow.addView(feedBtn)
-        barRow.addView(makeSpacer())
-
         // Shake-to-feed toggle
         shakeBtn = makeChipButton("📳 摇一摇:开") {
             shakeToFeedEnabled = !shakeToFeedEnabled

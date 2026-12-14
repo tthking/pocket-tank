@@ -1,0 +1,59 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android/**'
+      - 'common/**'
+      - 'sim/advisor_llm.c'
+      - 'sim/persist_port_sim.c'
+      - 'sim/net_port_sim.c'
+      - 'model/out/**'
+      - 'assets/sounds/sounds.bin'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK & NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install NDK and CMake
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "cmake;3.22.1" "ndk;26.3.11579264"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Android APKs
+        working-directory: android
+        run: gradle :app:assembleRelease :app:assembleDebug --no-daemon
+
+      - name: Prepare APK outputs
+        run: |
+          mkdir -p dist-apk
+          cp android/app/build/outputs/apk/release/app-release.apk dist-apk/pocket-tank-android.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist-apk/pocket-tank-android-debug.apk
+          ls -lh dist-apk/
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pocket-tank-android-apk
+          path: dist-apk/*.apk
+          retention-days: 30

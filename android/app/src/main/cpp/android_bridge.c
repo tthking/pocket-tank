@@ -1042,16 +1042,33 @@ Java_com_pockettank_app_NativeTank_nativeOnResume(JNIEnv *env, jobject thiz) {
     pthread_mutex_unlock(&g_tank_mx);
 }
 
-JNIEXPORT void JNICALL
-Java_com_pockettank_app_NativeTank_nativeFeedCenter(JNIEnv *env, jobject thiz) {
+JNIEXPORT jboolean JNICALL
+Java_com_pockettank_app_NativeTank_nativeFeed(JNIEnv *env, jobject thiz, jfloat normX, jint count) {
     (void)env; (void)thiz;
+    jboolean fed = JNI_FALSE;
     pthread_mutex_lock(&g_tank_mx);
     if (g_initialized && !g_confirm_view && !setup_active() &&
-        !g_milestones_view && !g_collection_view && !g_shop_view && !g_settings_view) {
+        !g_milestones_view && !g_collection_view && !g_shop_view &&
+        !g_settings_view && !g_updates_view && !g_battery_view && !adv_up()) {
+        float fx;
+        if (normX < 0.0f) {
+            fx = tank_randf(&g_tank, TANK_W * 0.18f, TANK_W * 0.82f);
+        } else {
+            if (normX > 1.0f) normX = 1.0f;
+            fx = normX * TANK_W;
+        }
+        int n = count <= 0 ? 3 : (count > 8 ? 8 : count);
         tank_handled(&g_tank);
-        tank_feed(&g_tank, TANK_W * 0.5f, 3);
+        tank_feed(&g_tank, fx, n);
+        fed = JNI_TRUE;
     }
     pthread_mutex_unlock(&g_tank_mx);
+    return fed;
+}
+
+JNIEXPORT void JNICALL
+Java_com_pockettank_app_NativeTank_nativeFeedCenter(JNIEnv *env, jobject thiz) {
+    Java_com_pockettank_app_NativeTank_nativeFeed(env, thiz, -1.0f, 3);
 }
 
 JNIEXPORT void JNICALL

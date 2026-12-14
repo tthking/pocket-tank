@@ -24,6 +24,7 @@ object NativeTank {
 
     external fun nativeSave()
     external fun nativeOnResume()
+    external fun nativeFeed(normX: Float, count: Int): Boolean
     external fun nativeFeedCenter()
     external fun nativeToggleLight()
     external fun nativeToggleMilestones()
